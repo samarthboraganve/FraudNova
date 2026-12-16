@@ -306,19 +306,19 @@ cd frontend && npm install && npm run dev                # http://localhost:5173
 
 <table>
   <tr>
-    <td align="center"><b>Login</b><br/><img src="docs/Sign in Page.png" width="100%" alt="Login"/></td>
-    <td align="center"><b>Login</b><br/><img src="docs/Sign up Page.png" width="100%" alt="Sign"/></td>
+    <td align="center"><b>Sign in</b><br/><img src="docs/Sign in Page.png" width="100%" alt="Login"/></td>
+    <td align="center"><b>Sign up</b><br/><img src="docs/Sign up Page.png" width="100%" alt="Sign"/></td>
   </tr>
   <tr>
     <td align="center"><b>Customer dashboard</b><br/><img src="docs/Customer Dashboard Page.png" width="100%" alt="Customer dashboard"/></td>
-    <td align="center"><b>Customer dashboard</b><br/><img src="docs/Customer Notification Page.png" width="100%" alt="Customer dashboard"/></td>
+    <td align="center"><b>Customer Notification</b><br/><img src="docs/Customer Notification Page.png" width="100%" alt="Customer dashboard"/></td>
   </tr>
   <tr>
-  <td align="center"><b>Customer dashboard</b><br/><img src="docs/Customer Profile and Settings Page.png" width="100%" alt="Customer dashboard"/></td>
+  <td align="center"><b>Customer Profile and Settings</b><br/><img src="docs/Customer Profile and Settings Page.png" width="100%" alt="Customer dashboard"/></td>
   </tr>
   <tr>
-    <td align="center"><b>New payment</b><br/><img src="docs/Customer Payment Page.png" width="100%" alt="New payment"/></td>
-    <td align="center"><b>Transaction details &amp; status history</b><br/><img src="docs/Customer Transaction Page.png" width="100%" alt="Transaction details"/></td>
+    <td align="center"><b>Customer payment</b><br/><img src="docs/Customer Payment Page.png" width="100%" alt="New payment"/></td>
+    <td align="center"><b> Customer Transaction details &amp; status history</b><br/><img src="docs/Customer Transaction Page.png" width="100%" alt="Transaction details"/></td>
   </tr>
 </table>
 
@@ -330,11 +330,11 @@ cd frontend && npm install && npm run dev                # http://localhost:5173
     <td align="center"><b>Fraud alerts</b><br/><img src="docs/Fraud Alerts Page.png" width="100%" alt="Fraud alerts"/></td>
   </tr>
   <tr>
-  <td align="center"><b>Fraud alerts</b><br/><img src="docs/Admin All Transaction Page.png" width="100%" alt="Fraud alerts"/></td>
+  <td align="center"><b>Admin All Transaction </b><br/><img src="docs/Admin All Transaction Page.png" width="100%" alt="Fraud alerts"/></td>
   </tr>
   <tr>
-    <td align="center"><b>SHAP explanation</b><br/><img src="docs/Admin Transaction Page.png" width="100%" alt="SHAP explanation"/></td>
-    <td align="center"><b>Investigation case</b><br/><img src="docs/Machine Learning Page.png" width="100%" alt="Investigation"/></td>
+    <td align="center"><b>Admin Transaction Page</b><br/><img src="docs/Admin Transaction Page.png" width="100%" alt="SHAP explanation"/></td>
+    <td align="center"><b>Machine Learning </b><br/><img src="docs/Machine Learning Page.png" width="100%" alt="Investigation"/></td>
   </tr>
   <tr>
     <td align="center"><b>Notification center</b><br/><img src="docs/Admin Notification Page.png" width="100%" alt="Notifications"/></td>
