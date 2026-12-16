@@ -1,0 +1,32 @@
+/* FraudNova design tokens. Change --fn-accent to re-theme the whole app (e.g. #f97316 for the orange of the VaultGuard reference). */
+:root {
+  --fn-accent: #2563eb;
+  --fn-accent-strong: #1d4ed8;
+  --fn-accent-soft: #e8efff;
+
+  --fn-navy-950: #070d1f;
+  --fn-navy-900: #0b1530;
+  --fn-navy-800: #111e3f;
+  --fn-navy-700: #1a2a52;
+  --fn-navy-text: #9fb0d3;
+
+  --fn-bg: #f3f5fb;
+  --fn-surface: #ffffff;
+  --fn-border: #e4e8f1;
+  --fn-text: #0f1b3a;
+  --fn-muted: #6b7694;
+
+  --fn-success: #16a34a;  --fn-success-soft: #e7f7ee;
+  --fn-warning: #d97706;  --fn-warning-soft: #fdf3e1;
+  --fn-orange:  #ea580c;  --fn-orange-soft:  #fdebe0;
+  --fn-danger:  #dc2626;  --fn-danger-soft:  #fde8e8;
+  --fn-info:    #0284c7;  --fn-info-soft:    #e3f3fb;
+  --fn-neutral: #64748b;  --fn-neutral-soft: #eef1f6;
+
+  --fn-radius: 16px;
+  --fn-radius-sm: 10px;
+  --fn-shadow: 0 1px 2px rgba(15, 27, 58, 0.04), 0 4px 16px rgba(15, 27, 58, 0.05);
+  --fn-sidebar: 256px;
+  --fn-sidebar-collapsed: 78px;
+  --fn-font: Inter, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}

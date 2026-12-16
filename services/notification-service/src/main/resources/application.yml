@@ -1,0 +1,45 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: notification-service
+  config:
+    # Loads secrets from the repo-root .env file (git-ignored) when it exists.
+    import: optional:file:../../.env[.properties]
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: ${NOTIFICATIONS_DB_URL:jdbc:mysql://localhost:3306/notifications_db}
+    username: ${NOTIFICATIONS_DB_USER:notifications_svc}
+    password: ${NOTIFICATIONS_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Hibernate never changes the schema; it only CHECKS entities against it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC   # store and read all timestamps as UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: earliest
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

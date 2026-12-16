@@ -1,0 +1,55 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: fraud-service
+  config:
+    # Loads secrets from the repo-root .env file (git-ignored) when it exists.
+    import: optional:file:../../.env[.properties]
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: ${FRAUD_DB_URL:jdbc:mysql://localhost:3306/fraud_db}
+    username: ${FRAUD_DB_USER:fraud_svc}
+    password: ${FRAUD_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Hibernate never changes the schema; it only CHECKS entities against it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC   # store and read all timestamps as UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: fraud-service
+      auto-offset-reset: earliest
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+fraud:
+  ml:
+    base-url: ${ML_SERVICE_URL:http://localhost:8000}
+    api-key: ${ML_API_KEY:}   # optional; must match the ML service's ML_API_KEY
+    interactive-timeout-ms: 20000   # analyst-triggered calls (explanation, assistant)
+  assistant:
+    enabled: ${ASSISTANT_ENABLED:true}
+  alert:
+    min-category: HIGH   # decisions at or above this category also raise an alert

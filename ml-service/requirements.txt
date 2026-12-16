@@ -1,0 +1,13 @@
+# Runtime. Exact versions are the ones the shipped models/model.joblib was trained and tested with.
+# Python 3.11 or newer is required. If pip cannot install a pinned version, install the latest and run:
+#   python -m training.train      (retrains in about 30 seconds and rewrites models/)
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.14.4
+numpy==2.5.4
+pandas==3.0.6
+scikit-learn==1.9.1
+joblib==1.6.0
+python-dotenv==1.2.4
+shap==0.54.1
+httpx==0.28.1

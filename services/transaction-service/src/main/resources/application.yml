@@ -1,0 +1,49 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: transaction-service
+  config:
+    # Loads secrets from the repo-root .env file (git-ignored) when it exists.
+    import: optional:file:../../.env[.properties]
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: ${TRANSACTIONS_DB_URL:jdbc:mysql://localhost:3306/transactions_db}
+    username: ${TRANSACTIONS_DB_USER:transactions_svc}
+    password: ${TRANSACTIONS_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Hibernate never changes the schema; it only CHECKS entities against it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC   # store and read all timestamps as UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: transaction-service
+      auto-offset-reset: earliest
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+  republish:
+    # Safety net: transactions still UNDER_ANALYSIS after this long get their event published again.
+    interval-ms: ${REPUBLISH_INTERVAL_MS:300000}
+    min-age-minutes: ${REPUBLISH_MIN_AGE_MINUTES:2}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

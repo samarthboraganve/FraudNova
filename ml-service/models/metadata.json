@@ -1,0 +1,189 @@
+{
+  "modelVersion": "v1.0.0",
+  "trainedAt": "2026-11-25T05:31:06Z",
+  "algorithm": "hist_gradient_boosting",
+  "threshold": 0.4172,
+  "labels": {
+    "positive": "FRAUD",
+    "negative": "LEGITIMATE"
+  },
+  "features": [
+    "amount",
+    "amountToAvgRatio",
+    "hourOfDay",
+    "dayOfWeek",
+    "txnCount10m",
+    "txnCount1h",
+    "txnCount24h",
+    "failedAttempts1h",
+    "newDevice",
+    "countryMismatch",
+    "merchantCategory"
+  ],
+  "metrics": {
+    "threshold": 0.4172,
+    "precision": 0.9493,
+    "recall": 0.9512,
+    "f1": 0.9502,
+    "rocAuc": 0.9954,
+    "prAuc": 0.9821,
+    "brierScore": 0.00195,
+    "confusionMatrix": {
+      "trueNegative": 18937,
+      "falsePositive": 26,
+      "falseNegative": 25,
+      "truePositive": 487
+    },
+    "support": {
+      "legitimate": 18963,
+      "fraud": 512
+    }
+  },
+  "metricsAtThreshold0.5": {
+    "precision": 0.9622,
+    "recall": 0.9434,
+    "f1": 0.9527
+  },
+  "crossValidation": {
+    "selectionMetric": "prAuc",
+    "candidates": {
+      "logistic_regression": {
+        "prAuc": 0.9592,
+        "rocAuc": 0.9948
+      },
+      "hist_gradient_boosting": {
+        "prAuc": 0.9802,
+        "rocAuc": 0.9971
+      }
+    }
+  },
+  "calibration": [
+    {
+      "band": "0.00-0.05",
+      "count": 18866,
+      "meanPredicted": 0.0004,
+      "observedFraudRate": 0.0006
+    },
+    {
+      "band": "0.05-0.20",
+      "count": 69,
+      "meanPredicted": 0.1023,
+      "observedFraudRate": 0.0725
+    },
+    {
+      "band": "0.20-0.50",
+      "count": 38,
+      "meanPredicted": 0.3424,
+      "observedFraudRate": 0.3421
+    },
+    {
+      "band": "0.50-0.80",
+      "count": 24,
+      "meanPredicted": 0.6741,
+      "observedFraudRate": 0.5833
+    },
+    {
+      "band": "0.80-1.00",
+      "count": 478,
+      "meanPredicted": 0.9859,
+      "observedFraudRate": 0.9812
+    }
+  ],
+  "featureImportance": {
+    "txnCount1h": 0.1896,
+    "merchantCategory": 0.0631,
+    "hourOfDay": 0.03,
+    "amount": 0.0212,
+    "failedAttempts1h": 0.0205,
+    "newDevice": 0.0104,
+    "amountToAvgRatio": 0.0101,
+    "countryMismatch": 0.0046,
+    "txnCount10m": 0.0009,
+    "dayOfWeek": 0.0006,
+    "txnCount24h": 0.0005
+  },
+  "explainer": {
+    "featureNames": [
+      "num__log_amount",
+      "num__log_ratio",
+      "num__hour_sin",
+      "num__hour_cos",
+      "num__is_night",
+      "num__is_weekend",
+      "num__txn_count_10m",
+      "num__txn_count_1h",
+      "num__txn_count_24h",
+      "num__failed_attempts_1h",
+      "num__velocity_ratio",
+      "num__failed_ratio",
+      "num__new_device",
+      "num__country_mismatch",
+      "num__risky_combo",
+      "cat__merchant_category_ELECTRONICS",
+      "cat__merchant_category_ENTERTAINMENT",
+      "cat__merchant_category_FOOD",
+      "cat__merchant_category_FUEL",
+      "cat__merchant_category_GIFT_CARDS",
+      "cat__merchant_category_GROCERY",
+      "cat__merchant_category_JEWELRY",
+      "cat__merchant_category_PHARMACY",
+      "cat__merchant_category_RETAIL",
+      "cat__merchant_category_TRAVEL",
+      "cat__merchant_category_UNKNOWN"
+    ],
+    "means": [
+      0.0,
+      -0.0,
+      0.0,
+      -0.0,
+      -0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.0,
+      -0.0,
+      -0.0,
+      0.0,
+      0.08978939,
+      0.0768829,
+      0.19619208,
+      0.07590564,
+      0.02805392,
+      0.23634372,
+      0.0242797,
+      0.05666386,
+      0.15494524,
+      0.05632687,
+      0.00461668
+    ]
+  },
+  "dataset": {
+    "source": "synthetic (training/generate_dataset.py)",
+    "seed": 42,
+    "cleaning": {
+      "rowsIn": 78825,
+      "duplicatesDropped": 0,
+      "invalidRowsDropped": 0,
+      "missingValuesKept": {
+        "amountToAvgRatio": 310,
+        "newDevice": 337,
+        "merchantCategory": 350
+      },
+      "rowsOut": 78825,
+      "fraudRate": 0.02922930542340628
+    },
+    "trainRows": 59350,
+    "testRows": 19475,
+    "trainFraudRate": 0.0302,
+    "testFraudRate": 0.0263
+  },
+  "libraries": {
+    "python": "3.12.3",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.0.6",
+    "numpy": "2.5.4"
+  }
+}

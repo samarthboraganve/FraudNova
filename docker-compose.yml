@@ -1,0 +1,210 @@
+# Two ways to run FraudNova:
+#   1) Development:  docker compose up -d                 -> only MySQL, Kafka and Kafka UI; you run the services from your IDE
+#   2) Everything:   docker compose --profile app up -d --build
+#                    -> also builds and runs the ML service, the 5 Java services and the web app
+#                    Open http://localhost:3000 . Only the gateway (8080) and the web app (3000) are published.
+name: fraudnova
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: fraudnova-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      USERS_DB_PASSWORD: ${USERS_DB_PASSWORD:?Set USERS_DB_PASSWORD in .env}
+      TRANSACTIONS_DB_PASSWORD: ${TRANSACTIONS_DB_PASSWORD:?Set TRANSACTIONS_DB_PASSWORD in .env}
+      FRAUD_DB_PASSWORD: ${FRAUD_DB_PASSWORD:?Set FRAUD_DB_PASSWORD in .env}
+      NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?Set NOTIFICATIONS_DB_PASSWORD in .env}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./infra/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  kafka:
+    image: apache/kafka:3.8.0
+    container_name: fraudnova-kafka
+    restart: unless-stopped
+    ports:
+      - "9092:9092"   # for apps running on your machine (IDE)
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:29092,CONTROLLER://:9093,EXTERNAL://:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 40s
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: fraudnova-kafka-ui
+    restart: unless-stopped
+    depends_on:
+      - kafka
+    ports:
+      - "8090:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: fraudnova-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+
+  # ------------------------------------------------------------------ application (profile "app")
+  ml-service:
+    profiles: ["app"]
+    build: ./ml-service
+    container_name: fraudnova-ml
+    restart: unless-stopped
+    environment:
+      ML_API_KEY: ${ML_API_KEY:-}
+      ASSISTANT_PROVIDER: ${ASSISTANT_PROVIDER:-template}
+      ASSISTANT_ALLOW_EXTERNAL: ${ASSISTANT_ALLOW_EXTERNAL:-false}
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-claude-haiku-5-5}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "127.0.0.1:8000:8000"   # local debugging only
+
+  user-service:
+    profiles: ["app"]
+    build: ./services/user-service
+    container_name: fraudnova-user-service
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    depends_on:
+      mysql: { condition: service_healthy }
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES:-60}
+      USERS_DB_URL: jdbc:mysql://mysql:3306/users_db
+      USERS_DB_PASSWORD: ${USERS_DB_PASSWORD:?Set USERS_DB_PASSWORD in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ANALYST_EMAIL: ${ANALYST_EMAIL:-}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD:-}
+
+  transaction-service:
+    profiles: ["app"]
+    build: ./services/transaction-service
+    container_name: fraudnova-transaction-service
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    depends_on:
+      mysql: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      TRANSACTIONS_DB_URL: jdbc:mysql://mysql:3306/transactions_db
+      TRANSACTIONS_DB_PASSWORD: ${TRANSACTIONS_DB_PASSWORD:?Set TRANSACTIONS_DB_PASSWORD in .env}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+
+  fraud-service:
+    profiles: ["app"]
+    build: ./services/fraud-service
+    container_name: fraudnova-fraud-service
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    depends_on:
+      mysql: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      ml-service: { condition: service_started }
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      FRAUD_DB_URL: jdbc:mysql://mysql:3306/fraud_db
+      FRAUD_DB_PASSWORD: ${FRAUD_DB_PASSWORD:?Set FRAUD_DB_PASSWORD in .env}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      ML_SERVICE_URL: http://ml-service:8000
+      ML_API_KEY: ${ML_API_KEY:-}
+      ASSISTANT_ENABLED: ${ASSISTANT_ENABLED:-true}
+
+  notification-service:
+    profiles: ["app"]
+    build: ./services/notification-service
+    container_name: fraudnova-notification-service
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8084/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    depends_on:
+      mysql: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      NOTIFICATIONS_DB_URL: jdbc:mysql://mysql:3306/notifications_db
+      NOTIFICATIONS_DB_PASSWORD: ${NOTIFICATIONS_DB_PASSWORD:?Set NOTIFICATIONS_DB_PASSWORD in .env}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+
+  api-gateway:
+    profiles: ["app"]
+    build: ./services/api-gateway
+    container_name: fraudnova-gateway
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    depends_on:
+      user-service: { condition: service_healthy }
+      transaction-service: { condition: service_healthy }
+      fraud-service: { condition: service_healthy }
+      notification-service: { condition: service_healthy }
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      USER_SERVICE_URL: http://user-service:8081
+      TRANSACTION_SERVICE_URL: http://transaction-service:8082
+      FRAUD_SERVICE_URL: http://fraud-service:8083
+      NOTIFICATION_SERVICE_URL: http://notification-service:8084
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    profiles: ["app"]
+    build: ./frontend
+    container_name: fraudnova-web
+    restart: unless-stopped
+    depends_on:
+      api-gateway: { condition: service_healthy }
+    ports:
+      - "3000:80"
+
+volumes:
+  mysql_data:
+  kafka_data:

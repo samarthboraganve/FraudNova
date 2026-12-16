@@ -1,0 +1,44 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: user-service
+  config:
+    # Loads secrets from the repo-root .env file (git-ignored) when it exists.
+    import: optional:file:../../.env[.properties]
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: ${USERS_DB_URL:jdbc:mysql://localhost:3306/users_db}
+    username: ${USERS_DB_USER:users_svc}
+    password: ${USERS_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Hibernate never changes the schema; it only CHECKS entities against it
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC   # store and read all timestamps as UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+  bootstrap:
+    admin:
+      email: ${ADMIN_EMAIL:}
+      password: ${ADMIN_PASSWORD:}
+    analyst:
+      email: ${ANALYST_EMAIL:}
+      password: ${ANALYST_PASSWORD:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

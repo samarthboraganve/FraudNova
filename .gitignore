@@ -1,0 +1,22 @@
+# Build output
+target/
+dist/
+build/
+
+# Secrets
+.env
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+*.log
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
